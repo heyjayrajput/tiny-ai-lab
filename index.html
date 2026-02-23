@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>tiny ai lab</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --border: #1e1e1e;
+      --muted: #888;
+      --dim: #444;
+      --green: #2e7d32;
+      --green-text: #4caf50;
+      --mono: "SF Mono", "Fira Code", "Fira Mono", "Roboto Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    }
+
+    html { font-size: 16px; }
+
+    body {
+      background: #000;
+      color: #fff;
+      font-family: var(--sans);
+      line-height: 1.6;
+      padding: 48px 24px 80px;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    /* ── HEADER ─────────────────────────────────────────── */
+    header {
+      padding-bottom: 36px;
+      margin-bottom: 40px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    /* Logomark: 2x2 grid of squares */
+    .logomark {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3px;
+      flex-shrink: 0;
+      margin-top: 3px;
+    }
+
+    .logomark-sq {
+      width: 10px;
+      height: 10px;
+      border: 1px solid #fff;
+    }
+
+    .logomark-sq.filled {
+      background: #fff;
+    }
+
+    .header-identity {
+      flex: 1;
+    }
+
+    .site-title {
+      font-size: 1.45rem;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .week-counter {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .status-pill {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--green-text);
+      border: 1px solid var(--green);
+      padding: 2px 8px;
+      letter-spacing: 0.06em;
+      text-transform: lowercase;
+    }
+
+    .header-desc {
+      margin-bottom: 20px;
+    }
+
+    .header-desc p {
+      font-size: 0.875rem;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .cta-btn {
+      display: inline-block;
+      font-family: var(--sans);
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #fff;
+      border: 1px solid #3a3a3a;
+      padding: 8px 18px;
+      text-decoration: none;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+    }
+
+    .cta-btn:hover {
+      border-color: #666;
+      color: #fff;
+    }
+
+    /* ── PROGRESS BAR ────────────────────────────────────── */
+    .progress-section {
+      margin-bottom: 48px;
+    }
+
+    .progress-label {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--dim);
+      margin-bottom: 8px;
+      letter-spacing: 0.04em;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 3px;
+      background: #1a1a1a;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #3a3a3a;
+    }
+
+    /* ── SECTION LABEL ───────────────────────────────────── */
+    .section-label {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: #5a5a5a;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+
+    /* ── SECTIONS ────────────────────────────────────────── */
+    section {
+      margin-bottom: 52px;
+    }
+
+    /* ── DASHBOARD GRID ──────────────────────────────────── */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+    }
+
+    .metric-panel {
+      background: #000;
+      padding: 22px 26px;
+    }
+
+    .metric-label {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      color: var(--dim);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .metric-value {
+      font-family: var(--mono);
+      font-size: 1.75rem;
+      font-weight: 400;
+      color: #fff;
+      letter-spacing: 0.01em;
+      line-height: 1;
+    }
+
+    .metric-value.sm {
+      font-size: 1.01rem;
+      letter-spacing: 0.02em;
+    }
+
+    /* ── BUILD LOG ───────────────────────────────────────── */
+    .log-block {
+      border: 1px solid var(--border);
+      padding: 24px 26px;
+    }
+
+    .log-week {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--dim);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .log-row {
+      display: flex;
+      gap: 24px;
+      padding: 8px 0;
+      border-bottom: 1px solid #0d0d0d;
+    }
+
+    .log-row:last-child {
+      border-bottom: none;
+    }
+
+    .log-key {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--dim);
+      min-width: 100px;
+      flex-shrink: 0;
+    }
+
+    .log-val {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: #bbb;
+    }
+
+    .badge {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: #666;
+      border: 1px solid #2a2a2a;
+      padding: 2px 8px;
+      letter-spacing: 0.06em;
+      text-transform: lowercase;
+    }
+
+    /* ── NOW BUILDING ────────────────────────────────────── */
+    .building-block {
+      border-left: 1px solid var(--border);
+      padding-left: 20px;
+    }
+
+    .tool-name {
+      font-size: 0.95rem;
+      color: #ccc;
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+
+    .tool-desc {
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .tool-desc::before {
+      content: "→ ";
+      color: var(--dim);
+      font-family: var(--mono);
+    }
+
+    /* ── STACK LIST ──────────────────────────────────────── */
+    .stack-list {
+      list-style: none;
+      border: 1px solid var(--border);
+    }
+
+    .stack-list li {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: #999;
+      padding: 10px 18px;
+      border-bottom: 1px solid #0d0d0d;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .stack-list li:last-child {
+      border-bottom: none;
+    }
+
+    .stack-list li::before {
+      content: "·";
+      color: var(--dim);
+      font-size: 1rem;
+    }
+
+    /* ── MANIFESTO ───────────────────────────────────────── */
+    .manifesto {
+      border-left: 1px solid var(--border);
+      padding-left: 20px;
+    }
+
+    .manifesto p {
+      font-size: 0.95rem;
+      color: #777;
+      line-height: 1.85;
+    }
+
+    /* ── FOOTER ──────────────────────────────────────────── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding-top: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .footer-text {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--dim);
+    }
+
+    .footer-link {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: #555;
+      text-decoration: none;
+      border-bottom: 1px solid #2a2a2a;
+      padding-bottom: 1px;
+    }
+
+    .footer-link:hover {
+      color: #aaa;
+      border-color: #555;
+    }
+
+    /* ── RESPONSIVE ──────────────────────────────────────── */
+    @media (max-width: 560px) {
+      body { padding: 32px 18px 60px; }
+
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .log-row {
+        flex-direction: column;
+        gap: 3px;
+      }
+
+      .log-key { min-width: unset; }
+
+      footer {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- HEADER -->
+    <header>
+      <div class="header-top">
+        <div class="logomark">
+          <div class="logomark-sq filled"></div>
+          <div class="logomark-sq"></div>
+          <div class="logomark-sq"></div>
+          <div class="logomark-sq"></div>
+        </div>
+        <div class="header-identity">
+          <h1 class="site-title">tiny ai lab</h1>
+          <div class="header-meta">
+            <span class="week-counter">week 00 / 52</span>
+            <span class="week-counter" style="color: #333;">day 0</span>
+            <span class="status-pill">status: active</span>
+          </div>
+        </div>
+      </div>
+      <div class="header-desc">
+        <p>52-week public build experiment</p>
+        <p>shipping 1 AI tool per week</p>
+        <p>non-technical founder · results in public</p>
+      </div>
+      <a class="cta-btn" href="https://x.com/tinyailabs" target="_blank" rel="noopener noreferrer">track weekly builds</a>
+    </header>
+
+    <!-- PROGRESS BAR -->
+    <div class="progress-section">
+      <p class="progress-label">progress: 0 / 52 weeks</p>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+
+    <main>
+
+      <!-- DASHBOARD -->
+      <section>
+        <p class="section-label">/ dashboard</p>
+        <div class="dashboard-grid">
+          <div class="metric-panel">
+            <p class="metric-label">Tools Shipped</p>
+            <p class="metric-value">0</p>
+          </div>
+          <div class="metric-panel">
+            <p class="metric-label">MRR</p>
+            <p class="metric-value">$0</p>
+          </div>
+          <div class="metric-panel">
+            <p class="metric-label">Weeks Active</p>
+            <p class="metric-value">0</p>
+          </div>
+          <div class="metric-panel">
+            <p class="metric-label">Next Ship</p>
+            <p class="metric-value sm">1 Mar 2026</p>
+          </div>
+          <div class="metric-panel">
+            <p class="metric-label">Total Revenue</p>
+            <p class="metric-value">$0</p>
+          </div>
+          <div class="metric-panel">
+            <p class="metric-label">Current Streak</p>
+            <p class="metric-value sm">0 weeks</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ACTIVITY -->
+      <section>
+        <p class="section-label">/ activity</p>
+        <div class="log-block">
+          <p class="log-week">week 00</p>
+          <div class="log-row">
+            <span class="log-key">status</span>
+            <span class="log-val"><span class="badge">planning</span></span>
+          </div>
+          <div class="log-row">
+            <span class="log-key">focus</span>
+            <span class="log-val">tiny ui spec generator</span>
+          </div>
+          <div class="log-row">
+            <span class="log-key">constraint</span>
+            <span class="log-val">7 days. no overbuild.</span>
+          </div>
+          <div class="log-row">
+            <span class="log-key">ship date</span>
+            <span class="log-val">1 March 2026</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- NOW BUILDING -->
+      <section>
+        <p class="section-label">/ now building</p>
+        <div class="building-block">
+          <p class="tool-name">tiny ui spec generator</p>
+          <p class="tool-desc">converts rough product ideas into structured figma-ready UI specs.</p>
+        </div>
+      </section>
+
+      <!-- LAB STACK -->
+      <section>
+        <p class="section-label">/ lab stack</p>
+        <ul class="stack-list">
+          <li>Claude Code</li>
+          <li>ChatGPT Codex</li>
+          <li>Figma</li>
+          <li>Excalidraw</li>
+          <li>YouTube Music</li>
+        </ul>
+      </section>
+
+      <!-- MANIFESTO -->
+      <section>
+        <p class="section-label">/ manifesto</p>
+        <div class="manifesto">
+          <p>AI is loud.</p>
+          <p>shipping is rare.</p>
+          <p>tiny ai lab is a 52-week experiment in disciplined building.</p>
+          <p>one tool per week.</p>
+          <p>metrics updated.</p>
+          <p>no hiding.</p>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+      <span class="footer-text">built by jay rajput</span>
+      <a class="footer-link" href="https://x.com/tinyailabs" target="_blank" rel="noopener noreferrer">twitter / x</a>
+    </footer>
+
+  </div>
+
+  <script>
+    // Progress bar — static value for week 00
+    document.getElementById('progress-fill').style.width = '0%';
+
+    // Console easter egg
+    console.log("%ctiny ai lab", "font-size:18px; font-weight:bold;");
+    console.log("shipping > talking");
+    console.log("");
+    console.log("week 00 / 52");
+    console.log("next ship: 1 march 2026");
+    console.log("");
+    console.log("don't lurk. ship.");
+  </script>
+
+</body>
+</html>
